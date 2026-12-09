@@ -119,10 +119,12 @@ final class BusinessWorkbook
             $column = self::columnNumber($letter);
             $xml .= '<col min="'.$column.'" max="'.$column.'" width="'.$width.'" customWidth="1"/>';
         }
-        $xml .= '</cols><sheetData>'.$rows.'</sheetData><mergeCells count="'.count($merges).'">';
+        $xml .= '</cols><sheetData>'.$rows.'</sheetData>';
+        // SpreadsheetML requires autoFilter before mergeCells.
+        if ($filter) $xml .= '<autoFilter ref="'.$filter.'"/>';
+        $xml .= '<mergeCells count="'.count($merges).'">';
         foreach ($merges as $merge) $xml .= '<mergeCell ref="'.$merge.'"/>';
         $xml .= '</mergeCells>';
-        if ($filter) $xml .= '<autoFilter ref="'.$filter.'"/>';
         $xml .= '<printOptions horizontalCentered="1"/><pageMargins left="0.3" right="0.3" top="0.5" bottom="0.5" header="0.2" footer="0.2"/><pageSetup orientation="landscape" paperSize="9" fitToWidth="1" fitToHeight="0"/></worksheet>';
         return $xml;
     }

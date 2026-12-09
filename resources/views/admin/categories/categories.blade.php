@@ -24,7 +24,11 @@
                     <td>
                         <div class="admin-actions">
                             <x-icon-button icon="pencil" label="Edit kategori {{ $category->name }}" data-modal-open="edit-category-{{ $category->id }}" />
-                            @if($category->products_count === 0)<x-icon-button icon="trash" label="Hapus kategori {{ $category->name }}" variant="danger" data-modal-open="delete-category-{{ $category->id }}" />@else<span class="text-action-muted" title="Kategori dengan produk tidak dapat dihapus">{{ $category->products_count }} produk terhubung</span>@endif
+                            @if($category->products_count === 0)
+                                <x-icon-button icon="trash" label="Hapus kategori {{ $category->name }}" variant="danger" data-modal-open="delete-category-{{ $category->id }}" />
+                            @else
+                                <x-icon-button icon="lock" label="Penghapusan kategori {{ $category->name }} terkunci" data-modal-open="delete-category-{{ $category->id }}" />
+                            @endif
                         </div>
                     </td>
                 </tr>
@@ -70,20 +74,14 @@
     </div>
 </div>
 
-@if($category->products_count === 0)
-<div class="modal" id="delete-category-{{ $category->id }}" data-modal>
-        <div class="modal-backdrop" data-modal-close></div>
-        <section class="modal-content modal-small confirm-dialog-content">
-            <div class="modal-head"><h2>Hapus kategori?</h2><button type="button" class="modal-close" data-modal-close aria-label="Tutup dialog"><x-icon name="close" /></button></div>
-            <p>Kategori <strong>{{ $category->name }}</strong> akan dihapus. Kategori ini belum memiliki produk.</p>
-            <form method="POST" action="{{ route('admin.categories.destroy', $category) }}" data-admin-ajax class="modal-form-actions">
-                @csrf @method('DELETE')
-                <button type="button" data-modal-close class="btn btn-secondary">Batal</button>
-                <button class="btn btn-danger" type="submit"><x-icon name="trash" />Hapus kategori</button>
-            </form>
-        </section>
-</div>
-@endif
+<x-admin-delete-dialog
+    id="delete-category-{{ $category->id }}"
+    :name="$category->name"
+    resource="kategori"
+    :action="route('admin.categories.destroy', $category)"
+    :blocked-reason="$category->products_count ? 'masih memiliki produk. Pindahkan produknya ke kategori lain sebelum menghapus kategori ini.' : null"
+    :ajax="true"
+/>
 @endforeach
 </div>
 @endsection

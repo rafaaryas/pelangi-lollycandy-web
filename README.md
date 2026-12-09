@@ -14,8 +14,8 @@ Website katalog dan aplikasi operasional untuk **Pelangi Lollycandy**. Aplikasi 
 
 ## Teknologi
 
-- PHP 8.3+
-- Laravel 13
+- PHP 8.2+
+- Laravel 12
 - Blade dan Vite 8
 - Database MySQL/MariaDB atau database yang didukung Laravel
 - PHPUnit untuk pengujian
@@ -24,7 +24,7 @@ Website katalog dan aplikasi operasional untuk **Pelangi Lollycandy**. Aplikasi 
 
 ### Prasyarat
 
-- PHP 8.3 atau lebih baru
+- PHP 8.2 atau lebih baru
 - Composer
 - Node.js dan npm
 - MySQL/MariaDB (atau driver database Laravel yang dipilih)

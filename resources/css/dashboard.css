@@ -1,7 +1,7 @@
 /* Operational dashboard: scoped styles preserve the shared admin shell. */
 .dashboard-period { display: grid; gap: .4rem; flex-shrink: 0; }
 .dashboard-period label { display: flex; align-items: center; gap: .4rem; font-size: .72rem; font-weight: 650; color: #526077; }
-.dashboard-period > div { display: flex; gap: .4rem; }
+.dashboard-period > div { display: flex; gap: .5rem; }
 .dashboard-period input { min-width: 0; border: 1px solid #cbd3df; border-radius: 7px; padding: .45rem .6rem; background: white; color: #263951; font: inherit; font-size: .8rem; }
 .dashboard-period .btn { padding: .45rem .7rem; font-size: .75rem; }
 .dashboard-scope { margin: .6rem 0 0; font-size: .7rem; color: #58677b; }
@@ -48,9 +48,10 @@
 .activity-destinations nav a { display: inline-flex; align-items: center; gap: .35rem; padding: .5rem; border: 1px solid #dce3ed; border-radius: 6px; font-size: .72rem; color: #345b89; }
 .dashboard-panel .dashboard-empty { color: #58677b; }
 @media (max-width: 650px) {
-    .business-page-head { align-items: stretch; }
-    .dashboard-period { width: 100%; }
-    .dashboard-period input { flex: 1; }
+    .business-page-head { flex-direction: column; align-items: stretch; gap: .85rem; }
+    .dashboard-period > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+    .dashboard-period input { width: 100%; min-height: 44px; font-size: 1rem; }
+    .dashboard-period .btn { width: auto; min-height: 44px; padding-inline: .9rem; }
     .dashboard-panel .attention-row { grid-template-columns: 28px minmax(0, 1fr) auto; }
     .dashboard-panel .attention-quantity { grid-column: 2; grid-row: 2; }
     .dashboard-panel .attention-row > .status-pill { grid-column: 3; grid-row: 1 / 3; }

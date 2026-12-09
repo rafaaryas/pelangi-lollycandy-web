@@ -28,6 +28,7 @@ class CustomerController extends Controller
                 ['name' => 'is_active', 'label' => 'Pelanggan aktif', 'type' => 'checkbox'],
             ],
             'canDelete' => fn (Customer $item): bool => $item->sales_count === 0,
+            'deleteBlockedReason' => 'masih tercatat di penjualan. Pelanggan bisa dinonaktifkan lewat Edit.',
         ]);
     }
 

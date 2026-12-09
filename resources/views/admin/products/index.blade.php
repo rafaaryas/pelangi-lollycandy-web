@@ -50,7 +50,7 @@
                                 @if($product->sale_details_count === 0 && $product->production_results_count === 0 && $product->stock_movements_count === 0)
                                     <x-icon-button icon="trash" label="Hapus {{ $product->name }}" variant="danger" data-modal-open="delete-product-{{ $product->id }}" />
                                 @else
-                                    <span class="text-action-muted" title="Produk dengan riwayat transaksi atau stok tidak dapat dihapus">Ada riwayat</span>
+                                    <x-icon-button icon="lock" label="Penghapusan {{ $product->name }} terkunci" data-modal-open="delete-product-{{ $product->id }}" />
                                 @endif
                             </div>
                         </td>
@@ -104,18 +104,15 @@
         </div>
     </div>
 
-    <div class="modal" id="delete-product-{{ $product->id }}" data-modal>
-        <div class="modal-backdrop" data-modal-close></div>
-        <div class="modal-content modal-small">
-            <div class="modal-head"><h2>Hapus produk?</h2><button type="button" class="modal-close" data-modal-close aria-label="Tutup dialog"><x-icon name="close" /></button></div>
-            <p>Produk <strong>{{ $product->name }}</strong> akan dihapus beserta gambar produknya.</p>
-            <form method="POST" action="{{ route('admin.products.destroy', $product) }}" class="modal-form-actions" data-admin-ajax>
-                @csrf @method('DELETE')
-                <button type="button" data-modal-close class="btn btn-secondary">Batal</button>
-                <button type="submit" class="btn btn-danger"><x-icon name="trash" />Hapus produk</button>
-            </form>
-        </div>
-    </div>
+    <x-admin-delete-dialog
+        id="delete-product-{{ $product->id }}"
+        :name="$product->name"
+        resource="produk"
+        :action="route('admin.products.destroy', $product)"
+        :blocked-reason="$product->sale_details_count || $product->production_results_count || $product->stock_movements_count ? 'memiliki riwayat transaksi atau stok. Produk bisa dinonaktifkan lewat Edit.' : null"
+        delete-note="beserta gambar produknya"
+        :ajax="true"
+    />
 @endforeach
 </div>
 @endsection

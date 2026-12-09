@@ -31,6 +31,7 @@ class SupplierController extends Controller
                 ['name' => 'is_active', 'label' => 'Supplier aktif', 'type' => 'checkbox'],
             ],
             'canDelete' => fn (Supplier $item): bool => $item->purchases_count === 0,
+            'deleteBlockedReason' => 'masih tercatat di pembelian. Supplier bisa dinonaktifkan lewat Edit.',
         ]);
     }
 

@@ -36,6 +36,7 @@ class RawMaterialController extends Controller
                 ['name' => 'is_active', 'label' => 'Bahan aktif', 'type' => 'checkbox'],
             ],
             'canDelete' => fn (RawMaterial $item): bool => $item->purchase_details_count === 0 && $item->production_materials_count === 0 && $item->stock_movements_count === 0,
+            'deleteBlockedReason' => 'memiliki riwayat transaksi atau stok. Bahan baku bisa dinonaktifkan lewat Edit.',
         ]);
     }
 

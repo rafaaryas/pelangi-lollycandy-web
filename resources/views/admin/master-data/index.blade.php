@@ -41,6 +41,8 @@
                     <x-icon-button icon="pencil" label="Edit {{ $item->name }}" data-modal-open="master-edit-{{ $item->id }}" />
                     @if($canDelete($item))
                         <x-icon-button icon="trash" label="Hapus {{ $item->name }}" variant="danger" data-modal-open="master-delete-{{ $item->id }}" />
+                    @else
+                        <x-icon-button icon="lock" label="Penghapusan {{ $item->name }} terkunci" data-modal-open="master-delete-{{ $item->id }}" />
                     @endif
                 </div></td>
             </tr>
@@ -77,20 +79,13 @@
 @endforeach
 
 @foreach($items as $item)
-    @if($canDelete($item))
-    <div class="modal" id="master-delete-{{ $item->id }}" data-modal>
-        <div class="modal-backdrop" data-modal-close></div>
-        <section class="modal-content modal-small confirm-dialog-content">
-            <div class="modal-head"><h2>Hapus {{ strtolower($title) }}?</h2><button type="button" class="modal-close" data-modal-close aria-label="Tutup dialog"><x-icon name="close" /></button></div>
-            <p><strong>{{ $item->name }}</strong> akan dihapus. Tindakan ini tidak dapat dibatalkan.</p>
-            <form method="POST" action="{{ route($route.'.destroy', $item) }}" class="modal-form-actions" data-loading-form>
-                @csrf @method('DELETE')
-                <button type="button" data-modal-close class="btn btn-secondary">Batal</button>
-                <button type="submit" class="btn btn-danger"><x-icon name="trash" />Hapus</button>
-            </form>
-        </section>
-    </div>
-    @endif
+    <x-admin-delete-dialog
+        id="master-delete-{{ $item->id }}"
+        :name="$item->name"
+        :resource="strtolower($title)"
+        :action="route($route.'.destroy', $item)"
+        :blocked-reason="$canDelete($item) ? null : $deleteBlockedReason"
+    />
 @endforeach
 
 <div class="modal" id="master-create-modal" data-modal data-open-on-error="{{ $errors->any() && old('_form') === 'create' ? 'true' : 'false' }}">

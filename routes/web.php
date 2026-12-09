@@ -21,7 +21,7 @@ use App\Http\Controllers\Public\HomeController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::redirect('/about', '/#about', 301)->name('about');
+Route::get('/about', fn () => redirect(route('home').'#about', 301))->name('about');
 Route::get('/products', [CatalogController::class, 'index'])->name('products.index');
 Route::get('/products/{product:slug}', [CatalogController::class, 'show'])->name('products.show');
 Route::get('/contact', [ContactController::class, 'index'])->name('contact.index');

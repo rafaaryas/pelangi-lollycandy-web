@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 use Tests\TestCase;
 
 class ProductAiAutofillTest extends TestCase
@@ -38,7 +39,7 @@ class ProductAiAutofillTest extends TestCase
             'description' => 'Permen lolipop dengan warna cerah.',
             'is_relevant' => $relevant,
             'needs_review' => $review,
-            'reason' => $review ? 'Foto kurang jelas.' : 'Bentuk lolipop terlihat.',
+            'reason' => $review ? 'Foto kurang jelas.' : '',
         ])]]]]]];
     }
 
@@ -72,7 +73,8 @@ class ProductAiAutofillTest extends TestCase
         config()->set('services.gemini.api_key', 'test-key');
         Http::fake(['generativelanguage.googleapis.com/*' => Http::response($this->fakeResponse($category->id))]);
         $this->actingAs($this->admin())->postJson(route('admin.products.ai-autofill'), ['image' => $this->photo()])
-            ->assertOk()->assertJsonPath('category_id', $category->id)->assertJsonPath('needs_review', false);
+            ->assertOk()->assertJsonPath('category_id', $category->id)->assertJsonPath('needs_review', false)
+            ->assertJsonPath('reason', '');
         $this->assertSame(0, Product::count());
         Http::assertSent(fn ($request) => $request->hasHeader('x-goog-api-key', 'test-key')
             && $request['generationConfig']['responseMimeType'] === 'application/json'
@@ -113,6 +115,35 @@ class ProductAiAutofillTest extends TestCase
         config()->set('services.gemini.api_key', 'test-key');
         Http::fake(['generativelanguage.googleapis.com/*' => Http::response([], 429)]);
         $this->actingAs($this->admin())->postJson(route('admin.products.ai-autofill'), ['image' => $this->photo()])->assertStatus(429);
+        Http::assertSentCount(1);
+    }
+
+    public function test_temporary_gemini_errors_are_retried(): void
+    {
+        $category = $this->category();
+        config()->set('services.gemini.api_key', 'test-key');
+        Sleep::fake();
+        Http::fake(['generativelanguage.googleapis.com/*' => Http::sequence()
+            ->pushStatus(503)
+            ->pushStatus(503)
+            ->push($this->fakeResponse($category->id))]);
+
+        $this->actingAs($this->admin())->postJson(route('admin.products.ai-autofill'), ['image' => $this->photo()])
+            ->assertOk()->assertJsonPath('category_id', $category->id);
+        Http::assertSentCount(3);
+    }
+
+    public function test_persistent_gemini_overload_has_a_clear_error_after_three_attempts(): void
+    {
+        $this->category();
+        config()->set('services.gemini.api_key', 'test-key');
+        Sleep::fake();
+        Http::fake(['generativelanguage.googleapis.com/*' => Http::response([], 503)]);
+
+        $this->actingAs($this->admin())->postJson(route('admin.products.ai-autofill'), ['image' => $this->photo()])
+            ->assertStatus(503)
+            ->assertJsonPath('message', fn (string $message) => str_contains($message, 'Gemini sedang sibuk'));
+        Http::assertSentCount(3);
     }
 
     public function test_unavailable_model_has_clear_error(): void

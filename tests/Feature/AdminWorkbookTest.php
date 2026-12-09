@@ -58,6 +58,8 @@ class AdminWorkbookTest extends TestCase
             $this->assertStringNotContainsString('PJ-BATAL', $sales);
             $this->assertStringNotContainsString('PJ-LAMA', $sales);
             $this->assertStringContainsString('<autoFilter ref=', $sales);
+            $this->assertStringContainsString('<mergeCells count=', $sales);
+            $this->assertLessThan(strpos($sales, '<mergeCells '), strpos($sales, '<autoFilter '));
             $this->assertStringContainsString('state="frozen"', $sales);
             $this->assertStringContainsString('numFmtId="165"', $styles);
             foreach (['[Content_Types].xml', 'xl/workbook.xml', 'xl/styles.xml', 'xl/worksheets/sheet1.xml', 'xl/worksheets/sheet4.xml'] as $part) {
